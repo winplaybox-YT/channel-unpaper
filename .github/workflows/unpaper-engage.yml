@@ -1,0 +1,28 @@
+name: Unpaper Engage (dry)
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: unpaper-engage, cancel-in-progress: false }
+jobs:
+  engage:
+    if: vars.UNPAPER_ENGAGE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PUBLISH_MODE: dry
+      YT_TOKEN_UNPAPER_SHORT: ${{ secrets.YT_TOKEN_UNPAPER_SHORT }}
+      YT_TOKEN_UNPAPER_SHORT_CLIENT: ${{ secrets.YT_TOKEN_UNPAPER_SHORT_CLIENT }}
+      YT_CLIENT_SECRET_JSON: ${{ secrets.YT_CLIENT_SECRET_JSON }}
+      META_UNPAPER_SHORT_PAGE_ID: ${{ secrets.META_UNPAPER_SHORT_PAGE_ID }}
+      META_UNPAPER_SHORT_IG_USER_ID: ${{ secrets.META_UNPAPER_SHORT_IG_USER_ID }}
+      META_UNPAPER_SHORT_PAGE_TOKEN: ${{ secrets.META_UNPAPER_SHORT_PAGE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsx scripts/unpaper-engage.ts
