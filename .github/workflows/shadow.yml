@@ -17,7 +17,7 @@ jobs:
       ready: ${{ steps.slot.outputs.ready }}
     env:
       PUBLISH_MODE: dry
-      START_UNPAPER_SHORT: ${{ vars.START_UNPAPER_SHORT }}
+      START_UNPAPER_SHORT: "2026-11-23"
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -28,7 +28,7 @@ jobs:
           today="$(TZ=Asia/Kolkata date +%F)"
           day="${DATE:-$today}"
           [[ "$day" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && ! "$day" > "$today" ]] || { echo "Use today or a past date in IST"; exit 1; }
-          start="${START_UNPAPER_SHORT:-2099-01-01}"
+          start="${START_UNPAPER_SHORT:-2026-11-23}"
           if [[ "$day" < "$start" ]]; then
             echo "Before channel start $start; no shadow day recorded."
           else
@@ -41,7 +41,7 @@ jobs:
     timeout-minutes: 90
     env:
       PUBLISH_MODE: dry
-      START_UNPAPER_SHORT: ${{ vars.START_UNPAPER_SHORT }}
+      START_UNPAPER_SHORT: "2026-11-23"
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }

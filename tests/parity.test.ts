@@ -20,7 +20,7 @@ afterAll(() => {
 
 describe.each([["2026-11-23", dated], ["2099-01-01", future]] as const)("%s pinned schedule and metadata", (date, fixture) => {
   test.each(fixture.posts)("#$n", (post) => {
-    if (date === "2026-11-23") process.env.START_UNPAPER_SHORT = date;
+    process.env.START_UNPAPER_SHORT = date;
     const ours = dateOfPost(post.n);
     const slot = slotOfPost(post.n);
     expect(ours).toBe(post.date);
@@ -46,10 +46,9 @@ const legacy = path.resolve(process.env.LIVE_REPO_DIR || "../Remotion");
 const direct = fs.existsSync(path.join(legacy, "node_modules/.bin/remotion")) ? test : test.skip;
 direct("fixtures also match the pinned checkout directly", () => {
   expect(execFileSync("git", ["-C", legacy, "rev-parse", "HEAD"], { encoding: "utf8" }).trim()).toBe(versions["remotion-live"]);
-  for (const [start, fixture] of [["2026-11-23", dated], [undefined, future]] as const) {
+  for (const [start, fixture] of [["2026-11-23", dated], ["2099-01-01", future]] as const) {
     const env = { ...process.env };
-    if (start) env.START_UNPAPER_SHORT = start;
-    else delete env.START_UNPAPER_SHORT;
+    env.START_UNPAPER_SHORT = start;
     const actual = execFileSync(path.resolve("node_modules/.bin/tsx"), [path.resolve("scripts/read-legacy.ts")], {
       cwd: legacy, env, encoding: "utf8",
     });
