@@ -11,6 +11,6 @@ test("slots are 09:00 and 19:00 IST, with no dates before the start", () => {
     process.env.REPO_VARS = '{"START_UNPAPER_SHORT":"2026-11-23"}';
     expect(dateOfPost(3)).toBe("2026-11-24");
     delete process.env.REPO_VARS;
-    expect(startDate()).toBe("2099-01-01");
+    expect(startDate()).toBe("2026-11-23");
   } finally { process.env = env; }
 });
