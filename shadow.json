@@ -2,25 +2,25 @@
   "2026-12-30": {
     "date": "2026-12-30",
     "liveSha": "e6d70e27df40fb98cee6d5f266030c1a1c4d1bfc",
-    "pass": false,
+    "pass": true,
     "posts": [
       {
-        "differs": [
-          "skipped: 2026-12-30-am: no episode file content/unpaper/daily/2026-12-30-am.json"
-        ],
+        "differs": [],
         "n": 75,
-        "pass": false,
+        "pass": true,
         "slot": 0,
-        "ssim": []
+        "ssim": [
+          0.996278
+        ]
       },
       {
-        "differs": [
-          "skipped: 2026-12-30-pm: no episode file content/unpaper/daily/2026-12-30-pm.json"
-        ],
+        "differs": [],
         "n": 76,
-        "pass": false,
+        "pass": true,
         "slot": 1,
-        "ssim": []
+        "ssim": [
+          0.996884
+        ]
       }
     ],
     "ranOn": "2026-12-30"
