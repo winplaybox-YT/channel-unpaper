@@ -90,6 +90,47 @@ jobs:
             output/unpaper-short
           key: unpaper-daily-restore-miss
           restore-keys: unpaper-daily-
+      - name: Fetch compared day from Remotion
+        env:
+          DATE: ${{ inputs.date }}
+        run: |
+          day="${DATE:-$(TZ=Asia/Kolkata date +%F)}"
+          remotion="$RUNNER_TEMP/remotion"
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/Winplaybox/Remotion "$remotion"
+          git -C "$remotion" sparse-checkout set --no-cone \
+            "content/unpaper/daily/${day}-*.json" \
+            "public/unpaper/daily/${day}-*/"
+          mkdir -p content/unpaper/daily public/unpaper/daily
+          copied=()
+          for file in "$remotion"/content/unpaper/daily/"${day}"-*.json; do
+            [[ -f "$file" ]] || continue
+            cp "$file" content/unpaper/daily/
+            copied+=("${file#"$remotion"/}")
+          done
+          for dir in "$remotion"/public/unpaper/daily/"${day}"-*/; do
+            [[ -d "$dir" ]] || continue
+            cp -R "${dir%/}" public/unpaper/daily/
+            while IFS= read -r -d '' file; do
+              copied+=("${file#"$remotion"/}")
+            done < <(find "${dir%/}" -type f -print0)
+          done
+          ref="$(bash scripts/prepare-legacy.sh)"
+          mkdir -p "$ref/content/unpaper/daily" "$ref/public/unpaper/daily"
+          for file in "$remotion"/content/unpaper/daily/"${day}"-*.json; do
+            [[ -f "$file" ]] || continue
+            cp "$file" "$ref/content/unpaper/daily/"
+          done
+          for dir in "$remotion"/public/unpaper/daily/"${day}"-*/; do
+            [[ -d "$dir" ]] || continue
+            cp -R "${dir%/}" "$ref/public/unpaper/daily/"
+          done
+          (cd "$ref" && npm run unpaper:index)
+          if ((${#copied[@]})); then
+            printf 'Copied Remotion files for %s:\n' "$day"
+            printf '  %s\n' "${copied[@]}"
+          else
+            printf 'No Remotion files found for %s; continuing so shadow can report missing episodes.\n' "$day"
+          fi
       - run: npm run unpaper:index
       - name: Compare today
         id: cmp
