@@ -1,8 +1,10 @@
 name: shadow
-# Compare both IST slots after 19:00 in dry mode. Backfills never extend the seven-day streak.
+# Compare both IST slots in dry mode; scheduled runs before 19:00 IST skip. Backfills never extend the seven-day streak.
 on:
   schedule:
     - cron: "40 13 * * *"
+    # Backup in case GitHub delays or drops the first scheduled run.
+    - cron: "40 15 * * *"
   workflow_dispatch:
     inputs:
       date: { description: "IST date YYYY-MM-DD (default today)", required: false }
@@ -24,12 +26,16 @@ jobs:
       - id: slot
         env:
           DATE: ${{ inputs.date }}
+          EVENT: ${{ github.event_name }}
         run: |
           today="$(TZ=Asia/Kolkata date +%F)"
           day="${DATE:-$today}"
           [[ "$day" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && ! "$day" > "$today" ]] || { echo "Use today or a past date in IST"; exit 1; }
           start="${START_UNPAPER_SHORT:-2026-11-23}"
-          if [[ "$day" < "$start" ]]; then
+          now_hm="$(TZ=Asia/Kolkata date +%H%M)"
+          if [[ "$EVENT" == "schedule" && "$now_hm" < "1900" ]]; then
+            echo "::notice::Scheduled run started before 19:00 IST (GitHub delay); skipping so no premature day is recorded."
+          elif [[ "$day" < "$start" ]]; then
             echo "Before channel start $start; no shadow day recorded."
           else
             echo "ready=1" >> "$GITHUB_OUTPUT"
